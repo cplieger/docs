@@ -20,4 +20,4 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: cplieger/ci/.github/workflows/security-scan.yaml@3935a9285d8a7c63ba7e7b707a4c8dcf1d132334 # v3
+    uses: cplieger/ci/.github/workflows/security-scan.yaml@ad90d9cf8bc7619ace41abe50782637ad7350786 # v3
