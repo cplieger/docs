@@ -94,8 +94,10 @@ if [ "$proxy" = nginx ]; then
   ln -s ../../archive/app.example.com/privkey2.pem "$lineage/live/app.example.com/privkey.pem"
   RENEWED_LINEAGE="$lineage/live/app.example.com" "$WORK/renew-hook.sh"
   served_subject() {
-    openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev/null 2>/dev/null \
-      | openssl x509 -noout -subject | grep -q 'O *= *renewed'
+    local subject
+    subject="$(openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev/null 2>/dev/null \
+      | openssl x509 -noout -subject)" || return 1
+    grep -q 'O *= *renewed' <<<"$subject"
   }
   wait_for 30 "nginx serves the certificate renew-hook.sh copied in" served_subject
   rm -rf "$lineage"

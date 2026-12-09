@@ -207,8 +207,8 @@ chmod +x "$SCRATCH/gh-shim/gh"
 with_swapped_file() {
   rm -f "$SCRATCH/gh-shim/calls"
   local rc=0
-  REAL_GH="$(command -v gh)" SWAP_REPO="$1" SWAP_TAG="$2" SHIM_LOG="$SCRATCH/gh-shim/calls" \
-  PATH="$SCRATCH/gh-shim:$PATH" bash "$VERIFY" "$APP" "$promoted" >"$OUT_FILE" 2>&1 || rc=$?
+  REAL_GH="$(command -v gh)" SWAP_REPO="$1" SWAP_TAG="$2" SHIM_LOG="$SCRATCH/gh-shim/calls" PATH="$SCRATCH/gh-shim:$PATH" \
+    bash "$VERIFY" "$APP" "$promoted" >"$OUT_FILE" 2>&1 || rc=$?
   [ "$(cat "$SCRATCH/gh-shim/calls")" = "cplieger/$APP $match" ] || die "verify.sh did not download the file of $match"
   return "$rc"
 }
@@ -285,8 +285,8 @@ with_listed_releases() {
     '[inputs | {tag_name: ., created_at: $date, draft: false, prerelease: false}]')"
   rm -f "$SCRATCH/list-shim/calls"
   local rc=0
-  REAL_GH="$(command -v gh)" SHIM_APP="$APP" SHIM_MODE="$mode" SHIM_FAKE="$fake" SHIM_LOG="$SCRATCH/list-shim/calls" \
-  PATH="$SCRATCH/list-shim:$PATH" bash "$VERIFY" "$APP" "$promoted" >"$OUT_FILE" 2>&1 || rc=$?
+  REAL_GH="$(command -v gh)" SHIM_APP="$APP" SHIM_MODE="$mode" SHIM_FAKE="$fake" SHIM_LOG="$SCRATCH/list-shim/calls" PATH="$SCRATCH/list-shim:$PATH" \
+    bash "$VERIFY" "$APP" "$promoted" >"$OUT_FILE" 2>&1 || rc=$?
   [ "$(cat "$SCRATCH/list-shim/calls" 2>/dev/null)" = listed ] || die "the gh shim did not serve the release listing once"
   return "$rc"
 }
