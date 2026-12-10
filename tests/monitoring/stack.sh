@@ -40,10 +40,10 @@ wait_for 60 "Prometheus is ready" http_ok http://127.0.0.1:9090/-/ready
 retention="$(curl -fsS http://127.0.0.1:9090/api/v1/status/flags | jq -r '.data["storage.tsdb.retention.time"]')"
 [ "$retention" = 15d ] || die "Prometheus keeps metrics for $retention, want the 15d compose.yaml sets"
 pass "Prometheus keeps metrics for the 15d compose.yaml sets"
-curl -fsS http://127.0.0.1:3100/config | grep -A1 '^analytics:' | grep -q 'reporting_enabled: false' \
-  || die "Loki still sends usage statistics"
-pass "Loki sends no usage statistics"
 loki_config="$(curl -fsS http://127.0.0.1:3100/config)"
+loki_analytics="$(grep -A1 '^analytics:' <<<"$loki_config")" || die "Loki's config has no analytics block"
+grep -q 'reporting_enabled: false' <<<"$loki_analytics" || die "Loki still sends usage statistics"
+pass "Loki sends no usage statistics"
 grep -qx '  retention_enabled: true' <<<"$loki_config" || die "Loki's compactor does not delete old logs"
 grep -qx '  retention_period: 15d' <<<"$loki_config" || die "Loki does not keep logs for the 15d config.yaml sets"
 pass "Loki deletes logs after the 15d config.yaml sets"
