@@ -59,7 +59,7 @@ services:
       - "127.0.0.1:9093:9093"  # the Alertmanager page, from this host only
 
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.22.1
     container_name: alloy
     restart: unless-stopped
     volumes:
@@ -844,7 +844,7 @@ services:
       - "127.0.0.1:9093:9093"  # the Alertmanager page, from this host only
 
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.22.1
     container_name: alloy
     restart: unless-stopped
     volumes:
