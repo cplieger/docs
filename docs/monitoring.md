@@ -68,7 +68,7 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"  # lets Alloy find containers and read their logs
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     restart: unless-stopped
     command:
@@ -853,7 +853,7 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"  # lets Alloy find containers and read their logs
 
   prometheus:
-    image: prom/prometheus:v3.16.0
+    image: prom/prometheus:v3.17.0
     container_name: prometheus
     restart: unless-stopped
     command:
