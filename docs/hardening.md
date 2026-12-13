@@ -167,9 +167,10 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | docker-fclones-scheduler | none, `9469` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | docker-nut-upsd | `3493` and `9199` | `API_PORT` and `METRICS_PORT`. `METRICS_PORT=0` turns off `9199` | NUT clients on `3493`, `/metrics` and `/healthz` on `9199` |
 | docker-renovate-scheduler | none, `9470` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
-| docker-smtp-relay | `25` | none | Mail from your apps |
-| grelot | `9737` | none | The API, `/metrics` and `/healthz` |
+| docker-smtp-relay | `25`, and `9154` once set | `METRICS_PORT` for the metrics page | Mail from your apps on `25`, `/metrics` on `9154` |
+| grelot | `9737` | `LISTEN_ADDR` | The API, `/metrics` and `/healthz` |
 | knell | `9190` and `9191` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | Beats on `9190`, `/metrics` and `/healthz` on `9191` |
+| manade | none, `9464` once set. `manade control-plane` opens `7464` and `7465` | `METRICS_LISTEN_ADDR`. `HOSTS_LISTEN_ADDR` and `OPS_LISTEN_ADDR` for `manade control-plane` | `/metrics` and `/healthz`. Under `manade control-plane`, the hosts' TLS link on `7464`, `/metrics` and `/healthz` on `7465` |
 | marotte | `9847` | `LISTEN_ADDR` | The web page, `/metrics` and `/healthz` |
 | pg-autodump | `9472` | `LISTEN_ADDR` | `POST /dump`, `/metrics` and `/healthz` |
 | plex-exporter | `9594` | `LISTEN_ADDR` | `/metrics` and `/healthz` |
@@ -179,7 +180,7 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | web-terminal-kiro | `9848` | `LISTEN_ADDR` | The web page and `/healthz` |
 | web-terminal-server | `7681` | `LISTEN_ADDR` | The web page and `/healthz` |
 
-For an app with no setting, publish another host port instead, such as `"9300:9737"`. docker-age, docker-keepalived, docker-radvd, forge-scout and tautulli-remap open no port.
+For an app with no setting, publish another host port instead, such as `"9300:9118"`. docker-age, docker-keepalived, docker-radvd, forge-scout and tautulli-remap open no port.
 
 An app's `/metrics` page answers without a login. Let your scraper reach it on the `monitoring` network, as [Reaching an app's metrics page](monitoring.md#reaching-an-apps-metrics-page) shows, rather than through a published port.
 

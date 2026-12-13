@@ -7,6 +7,10 @@ The [shared rules](https://github.com/cplieger/.github/blob/main/CONTRIBUTING.md
 - The code blocks in `docs/` are copies of files under `examples/`. Edit the file under `examples/`, then run `python3 scripts/snippets.py --write`. A block edited by hand, or a code block with no include marker, fails the Snippets check.
 - A new or changed example lands with the test that boots it, a script under `tests/` and a job in `.github/workflows/examples.yaml`. An example no job boots ships untested, and nothing reports that.
 - A test may add services or a test certificate through its own compose file under `tests/`, but never change a setting the guide shows. Otherwise the test proves a configuration no reader runs.
+- The Ports table in `docs/hardening.md` shows [`ports.yaml`](https://github.com/cplieger/ci/blob/main/ports.yaml) in cplieger/ci, the registry of every port a cplieger image listens on. Change a port there first, then here.
+- CI fails a row naming no image in the registry, and an image with a port but no row. Each number in a row's other columns must be a port that image lists, in its own code span.
+- Only these numbers are not read as ports: digits inside a word (`IPv4`), digits joined by dots (`1.0`), `HTTP/1.0`, `HTTP/1.1`, `HTTP/2`, `HTTP/3`, and a setting set to `0` in a code span (`METRICS_PORT=0`). Any other number fails, `HTTP/8080` included.
+- CI reads `ports.yaml` at the cplieger/ci commit that `.github/workflows/ci.yaml` pins. A registry change reaches this check only when that pin moves.
 - Guides and examples name no real host, domain or home network address. Use `example.com` names, the documentation ranges `192.0.2.0/24` and `203.0.113.0/24` for hosts, and `172.30.0.0/24` for the examples' Docker network.
 
 ## Checks
