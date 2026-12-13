@@ -167,7 +167,7 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | docker-fclones-scheduler | none, `9469` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | docker-nut-upsd | `3493` and `9199` | `API_PORT` and `METRICS_PORT`. `METRICS_PORT=0` turns off `9199` | NUT clients on `3493`, `/metrics` and `/healthz` on `9199` |
 | docker-renovate-scheduler | none, `9470` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
-| docker-smtp-relay | `25` | none | Mail from your apps. `METRICS_PORT` opens a metrics page on the port it names |
+| docker-smtp-relay | `25`, and `9154` once set | `METRICS_PORT` for the metrics page | Mail from your apps on `25`, `/metrics` on `9154` |
 | grelot | `9737` | `LISTEN_ADDR` | The API, `/metrics` and `/healthz` |
 | knell | `9190` and `9191` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | Beats on `9190`, `/metrics` and `/healthz` on `9191` |
 | manade | none, `9464` once set. `manade control-plane` opens `7464` and `7465` | `METRICS_LISTEN_ADDR`. `HOSTS_LISTEN_ADDR` and `OPS_LISTEN_ADDR` for `manade control-plane` | `/metrics` and `/healthz`. Under `manade control-plane`, the hosts' TLS link on `7464`, `/metrics` and `/healthz` on `7465` |

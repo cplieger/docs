@@ -9,6 +9,7 @@ The [shared rules](https://github.com/cplieger/.github/blob/main/CONTRIBUTING.md
 - A test may add services or a test certificate through its own compose file under `tests/`, but never change a setting the guide shows. Otherwise the test proves a configuration no reader runs.
 - The Ports table in `docs/hardening.md` shows [`ports.yaml`](https://github.com/cplieger/ci/blob/main/ports.yaml) in cplieger/ci, the registry of every port a cplieger image listens on. Change a port there first, then here.
 - CI fails a row naming no image in the registry, and an image with a port but no row. Each number in a row's other columns must be a port that image lists, in its own code span.
+- A number inside a word or a version, such as `HTTP/2` or `1.0`, and a setting set to `0`, such as `METRICS_PORT=0`, are not read as ports.
 - CI reads `ports.yaml` at the cplieger/ci commit that `.github/workflows/ci.yaml` pins. A registry change reaches this check only when that pin moves.
 - Guides and examples name no real host, domain or home network address. Use `example.com` names, the documentation ranges `192.0.2.0/24` and `203.0.113.0/24` for hosts, and `172.30.0.0/24` for the examples' Docker network.
 
