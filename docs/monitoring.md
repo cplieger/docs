@@ -797,7 +797,7 @@ groups:
 
 To find the container, run `sudo dmesg -T | grep oom-kill:` on the host. Each line names the process the kernel stopped. For a process in a container, its `task_memcg` part is `/docker/<id>` or `/system.slice/docker-<id>.scope`, depending on [Docker's cgroup driver](https://docs.docker.com/reference/cli/dockerd/#configure-cgroup-driver). `docker ps -a --no-trunc` lists every container with its full ID. To check one container by hand, read the `oom_kill` count in the `memory.events` file of its folder under `/sys/fs/cgroup`.
 
-cAdvisor has its own count of these kills for each container, but it stays at 0 in Alloy v1.20 and later, as [grafana/alloy#7361](https://github.com/grafana/alloy/issues/7361) reports. A rule that names the container waits on the fix in [grafana/alloy#7419](https://github.com/grafana/alloy/pull/7419).
+cAdvisor has its own count of these kills for each container, but it stays at 0 in Alloy v1.20 and later, as [grafana/alloy#7361](https://github.com/grafana/alloy/issues/7361) reports. A rule that names the container waits on Alloy fixing that issue.
 
 Do not write a log rule that looks for "out of memory" in every container's log instead. Apps write text from outside into their logs, such as issue titles, show names and release titles, so such a rule fires on a release that has those words in its title.
 
