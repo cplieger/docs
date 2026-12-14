@@ -2,6 +2,10 @@
 # The proxy under test, shared by run.sh and login.sh. Source it after tests/lib.sh.
 # The caller sets CLIENT_IP, the test client's fixed address on the proxy network.
 
+# The proxy's fixed address in every example. The test publishes no host port, so the
+# host reaches the proxy here, over the proxy network's bridge.
+PROXY_IP="172.30.0.2"
+
 # proxy_folder PROXY prints the example folder under examples/reverse-proxy.
 proxy_folder() {
   case "$1" in
@@ -24,7 +28,7 @@ make_test_cert() {
 
 through_proxy() {
   curl --silent --insecure --output /dev/null --write-out '%{http_code}' --max-time 5 \
-    --resolve "app.example.com:80:127.0.0.1" --resolve "app.example.com:443:127.0.0.1" \
+    --resolve "app.example.com:443:$PROXY_IP" \
     "$@"
 }
 answers() {

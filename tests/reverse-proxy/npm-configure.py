@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-API = "http://127.0.0.1:81/api"
+API = "http://172.30.0.2:81/api"  # the proxy's fixed address, as no host port is published
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parents[1] / "examples/reverse-proxy/nginx-proxy-manager"
 EMAIL = "admin@example.com"

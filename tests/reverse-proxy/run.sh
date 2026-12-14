@@ -22,8 +22,15 @@ AUTH_PASSWORD="docs-test-$(openssl rand -hex 8)"
 export AUTH_PASSWORD
 
 use_example "rp-$proxy" "examples/reverse-proxy/$folder"
-base_files=("${COMPOSE_FILES[@]}" "$DOCS_ROOT/$HERE/client.compose.yaml")
-[ "$proxy" = caddy ] && base_files+=("$DOCS_ROOT/$HERE/caddy.compose.yaml")
+# The test publishes no host port, so this checks that the guide's ports line maps host
+# ports 80 and 443 to the ports the checks reach at the proxy's address.
+published="$(docker compose --file "$WORK/compose.yaml" config --format json \
+  | jq -r --arg s "$folder" '.services[$s].ports[]? | select(.protocol == "tcp") | "\(.published):\(.target)"')"
+for port in 80 443; do
+  grep -qx "$port:$port" <<<"$published" || die "the guide's $folder does not publish host port $port to its port $port"
+done
+pass "the guide publishes host ports 80 and 443 to the proxy's own"
+base_files=("${COMPOSE_FILES[@]}" "$DOCS_ROOT/$HERE/client.compose.yaml" "$DOCS_ROOT/$HERE/$proxy.compose.yaml")
 
 if [ "$proxy" = nginx ] || [ "$proxy" = npm ]; then
   make_test_cert "$WORK/certs"
@@ -95,7 +102,7 @@ if [ "$proxy" = nginx ]; then
   RENEWED_LINEAGE="$lineage/live/app.example.com" "$WORK/renew-hook.sh"
   served_subject() {
     local subject
-    subject="$(openssl s_client -connect 127.0.0.1:443 -servername app.example.com </dev/null 2>/dev/null \
+    subject="$(openssl s_client -connect "$PROXY_IP:443" -servername app.example.com </dev/null 2>/dev/null \
       | openssl x509 -noout -subject)" || return 1
     grep -q 'O *= *renewed' <<<"$subject"
   }

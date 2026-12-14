@@ -1,0 +1,4 @@
+# Every pass. The proxy publishes no host port, because the runner may already hold 80 or 443.
+services:
+  traefik:
+    ports: !reset []

@@ -9,8 +9,9 @@
 # an update does. The last pass follows the guide's steps for moving the app
 # into its own compose project, examples/reverse-proxy/app. The checks run
 # from a test client with a fixed address on the
-# proxy network. Test-only compose files add services or supply a
-# test certificate and never change a proxy setting the guide shows. Nginx Proxy
+# proxy network. Test-only compose files add services, supply a test certificate
+# or drop the proxy's host ports, which a runner can already hold, and never change
+# a proxy setting the guide shows. Nginx Proxy
 # Manager is set up through its API with the values the guide tells a reader to
 # enter, with a self-signed Custom Certificate in place of Let's Encrypt. A second step
 # boots the same example with its login from examples/reverse-proxy/login, made the way

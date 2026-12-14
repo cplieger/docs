@@ -42,8 +42,7 @@ done
 pass "each login file keeps every line of its base example"
 
 use_example "rp-login-$proxy" "examples/reverse-proxy/$folder"
-base_files=("${COMPOSE_FILES[@]}" "$DOCS_ROOT/$HERE/client.compose.yaml")
-[ "$proxy" = caddy ] && base_files+=("$DOCS_ROOT/$HERE/caddy.compose.yaml")
+base_files=("${COMPOSE_FILES[@]}" "$DOCS_ROOT/$HERE/client.compose.yaml" "$DOCS_ROOT/$HERE/$proxy.compose.yaml")
 if [ "$proxy" = nginx ] || [ "$proxy" = npm ]; then
   make_test_cert "$WORK/certs"
 fi
