@@ -17,6 +17,6 @@ The [shared rules](https://github.com/cplieger/.github/blob/main/CONTRIBUTING.md
 
 `python3 scripts/snippets.py --check` runs anywhere and needs only Python. `python3 -m unittest discover -s scripts` tests that check itself.
 
-`bash tests/<topic>/<case>.sh` needs Docker with Compose v2, `sudo`, network access, and free ports 3000, 3100, 8080, 9090, 9093 and 9190. The reverse-proxy tests reach the proxy at its address on the Docker network, so they need a host that routes to container addresses, as Docker Engine on Linux does. `bash tests/images/verify.sh` needs cosign, jq and a logged-in `gh` as well.
+`bash tests/<topic>/<case>.sh` needs Docker with Compose v2, `sudo`, network access, and free ports 3000, 3100, 8080, 9090, 9093 and 9190. The reverse-proxy tests reach the proxy at its address on the Docker network, so they need a host that routes to container addresses, as rootful Docker Engine on Linux does. `bash tests/images/verify.sh` needs cosign, jq and a logged-in `gh` as well.
 
 The Examples workflow runs these tests on pull requests that change `examples/`, `tests/` or the workflow. It is not a required check.
