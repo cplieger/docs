@@ -657,14 +657,14 @@ These apps serve a health page, at these addresses for the container names of th
 
 | App | Health address | Before you probe it |
 | --- | --- | --- |
-| cert-converter | `http://cert-converter:9468/healthz` | Set `METRICS_LISTEN_ADDR` to `:9468` |
-| docker-fclones-scheduler | `http://fclones:9469/healthz` | Set `METRICS_LISTEN_ADDR` to `:9469` |
-| docker-nut-upsd | `http://nut-upsd:9199/healthz` | With `METRICS_PORT=0`, probe TCP port 3493 instead, which proves only that `upsd` accepts connections |
+| cert-converter | `http://cert-converter:9468/healthz` | Set `METRICS_LISTEN_ADDR` to `:9468` and add `cert-converter` to `ALLOWED_HOSTS` |
+| docker-fclones-scheduler | `http://fclones:9469/healthz` | Set `METRICS_LISTEN_ADDR` to `:9469` and add `fclones` to `ALLOWED_HOSTS` |
+| docker-nut-upsd | `http://nut-upsd:9199/healthz` | Add `nut-upsd` to `ALLOWED_HOSTS`. With `METRICS_PORT=0`, probe TCP port 3493 instead, which proves only that `upsd` accepts connections |
 | docker-renovate-scheduler | `http://renovate:9470/healthz` | Set `METRICS_LISTEN_ADDR` to `:9470` |
 | grelot | `http://grelot:9737/healthz` | |
-| knell | `http://knell:9191/healthz` | Add `knell` to `ALLOWED_HOSTS` if you set it |
+| knell | `http://knell:9191/healthz` | Add `knell` to `ALLOWED_HOSTS` |
 | marotte | `http://marotte:9847/healthz` | Add `marotte` to `ALLOWED_HOSTS` if you set it |
-| pg-autodump | `http://pg-autodump:9472/healthz` | |
+| pg-autodump | `http://pg-autodump:9472/healthz` | Add `pg-autodump` to `ALLOWED_HOSTS` |
 | plex-exporter | `http://plex-exporter:9594/healthz` | |
 | plex-language-sync | `http://plex-language-sync:9471/healthz` | Set `METRICS_LISTEN_ADDR` to `:9471` |
 | subflux | `http://subflux:8375/healthz` | |
