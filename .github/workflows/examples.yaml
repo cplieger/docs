@@ -1,6 +1,6 @@
 # Boots every example under examples/ on a clean runner and checks that it does
-# what its guide says. Each job runs one script under tests/, which says what it
-# checks; CONTRIBUTING.md says what a test-only compose file may change.
+# what its guide says. The scripts under tests/ say what they check;
+# CONTRIBUTING.md says what a test-only compose file may change.
 #
 # Not a required check: an upstream image change can turn this red on a pull
 # request that did not cause it.

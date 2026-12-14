@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Boots one reverse-proxy example twice and checks it the way a browser uses it.
+# Boots one reverse-proxy example three times and checks it the way a browser uses it.
 #   bash tests/reverse-proxy/run.sh caddy|nginx|traefik|npm
-# Pass 1 swaps the app for a neutral test backend, because no single real image
-# reports the headers it receives or accepts an arbitrary upload. Pass 2 runs the
-# example unchanged in front of the real web-terminal-server image, then recreates
-# the app so it gets a new address, as an update does. Pass 3 follows the guide's
-# steps for moving the app out of the proxy's compose file into its own compose
-# project from examples/reverse-proxy/app, with the proxy left running.
+# Pass 1 swaps the app for a neutral test backend, because no single real image reports
+# the headers it receives or accepts an arbitrary upload. Pass 2 runs the example unchanged
+# in front of the real web-terminal-server image, then recreates the app so it gets a new
+# address, as an update does. Pass 3 follows the guide's steps for moving the app out of the
+# proxy's compose file into its own project from examples/reverse-proxy/app while the proxy runs.
 # check.py runs in a test client with the fixed address CLIENT_IP on the proxy network.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR
@@ -22,20 +21,22 @@ AUTH_PASSWORD="docs-test-$(openssl rand -hex 8)"
 export AUTH_PASSWORD
 
 use_example "rp-$proxy" "examples/reverse-proxy/$folder"
-# The test publishes no host port, so this checks the guide's own ports line: 80 and 443
-# on every host address, and Nginx Proxy Manager's admin page on 127.0.0.1 only.
+# The test publishes no host port, so this checks the guide's whole ports line: 80 and 443
+# on every host address, Caddy's 443/udp for HTTP/3, and Nginx Proxy Manager's admin page
+# on 127.0.0.1 only.
 config="$(docker compose --file "$WORK/compose.yaml" config --format json)"
 published="$(jq -r --arg s "$folder" \
-  '.services[$s].ports[]? | select(.protocol == "tcp") | "\(.host_ip // "*"):\(.published):\(.target)"' <<<"$config")"
-want=("*:80:80" "*:443:443")
-if [ "$proxy" = npm ]; then
-  want+=("127.0.0.1:81:81")
-fi
-for port in "${want[@]}"; do
-  [ "$(grep -cxF "$port" <<<"$published")" = 1 ] \
-    || die "the guide's $folder does not publish $port (host address:host port:container port) exactly once"
-done
-pass "the guide publishes ${want[*]} (host address:host port:container port)"
+  '.services[$s].ports[]? | "\(.host_ip // "*"):\(.published):\(.target)/\(.protocol)"' <<<"$config" \
+  | LC_ALL=C sort | paste -sd ' ')"
+want=("*:80:80/tcp" "*:443:443/tcp")
+case "$proxy" in
+  caddy) want+=("*:443:443/udp") ;;
+  npm) want+=("127.0.0.1:81:81/tcp") ;;
+esac
+wanted="$(printf '%s\n' "${want[@]}" | LC_ALL=C sort | paste -sd ' ')"
+[ "$published" = "$wanted" ] \
+  || die "the guide's $folder publishes '$published', not '$wanted' (host address:host port:container port/protocol)"
+pass "the guide publishes $wanted (host address:host port:container port/protocol)"
 address="$(jq -r --arg s "$folder" '.services[$s].networks.proxy.ipv4_address' <<<"$config")"
 [ "$address" = "$PROXY_IP" ] || die "the guide gives the proxy the address $address, not the $PROXY_IP the checks reach"
 base_files=("${COMPOSE_FILES[@]}" "$DOCS_ROOT/$HERE/client.compose.yaml" "$DOCS_ROOT/$HERE/$proxy.compose.yaml")
