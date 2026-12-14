@@ -121,20 +121,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Show what holds host ports 80 and 443
-        run: |
-          echo "image $ImageOS $ImageVersion runner $RUNNER_NAME"
-          sudo ss -Hltnup '( sport = :80 or sport = :443 )' || true
-          sudo lsof -nP -iTCP:80 -iTCP:443 -iUDP:443 || true
-          for pid in $(sudo ss -Hltnp '( sport = :80 or sport = :443 )' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
-            ps -o pid,ppid,user,lstart,args -p "$pid" || true
-            systemctl status "$pid" --no-pager 2>/dev/null | head -n 5 || true
-          done
-          sudo iptables -t nat -S | grep -E 'dport (80|443)\b' || true
-          sudo nft list ruleset 2>/dev/null | grep -E 'dport (80|443)\b' || true
-          docker ps -a
-          systemctl list-units --type=service --state=running --no-pager
-          systemctl list-units --type=socket --no-pager
       - name: Run tests/reverse-proxy/run.sh ${{ matrix.proxy }}
         env:
           PROXY: ${{ matrix.proxy }}
