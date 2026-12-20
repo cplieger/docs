@@ -124,3 +124,13 @@ add_override() {
 http_ok() {
   curl -fsS --max-time 5 -o /dev/null "$1"
 }
+
+# curl_config OPTION VALUE writes the curl config line OPTION = "VALUE", with no
+# double quote or backslash in VALUE, to a new mode 600 file in WORK and prints
+# its path; when the file cannot be written it fails and prints nothing.
+curl_config() {
+  local file
+  file="$(mktemp "$WORK/curlrc.XXXXXX")" || return 1
+  printf '%s = "%s"\n' "$1" "$2" >"$file" || return 1
+  printf '%s\n' "$file"
+}
