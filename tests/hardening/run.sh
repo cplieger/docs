@@ -54,7 +54,7 @@ expect "the port binding" '{{json .HostConfig.PortBindings}}' '{"9190/tcp":[{"Ho
 
 beat() {
   curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
-    --header "Authorization: Bearer $1" http://127.0.0.1:9190/beat/nightly-backup
+    --config "$(curl_config beat header "Authorization: Bearer $1")" http://127.0.0.1:9190/beat/nightly-backup
 }
 code="$(beat "$token")"
 [ "$code" = 200 ] || die "a beat with the token from the secret file got $code"

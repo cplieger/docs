@@ -21,6 +21,7 @@ AUTH_PASSWORD="docs-test-$(openssl rand -hex 8)"
 export AUTH_PASSWORD
 
 use_example "rp-$proxy" "examples/reverse-proxy/$folder"
+app_login="$(curl_config app-login user "admin:$AUTH_PASSWORD")"
 # The test publishes no host port, so this checks the guide's whole ports line: 80 and 443
 # on every host address, Caddy's 443/udp for HTTP/3, and Nginx Proxy Manager's admin page
 # on 127.0.0.1 only.
@@ -93,7 +94,7 @@ COMPOSE_FILES=("${base_files[@]}" "$DOCS_ROOT/$HERE/override.app.compose.yaml")
 compose up --detach --quiet-pull --wait --wait-timeout 180
 configure_npm
 wait_for 180 "the proxy routes app.example.com to web-terminal-server" \
-  answers 200 --user "admin:$AUTH_PASSWORD" "https://app.example.com/healthz"
+  answers 200 --config "$app_login" "https://app.example.com/healthz"
 check --mode app --scheme https --password-env AUTH_PASSWORD
 no_session_in_logs
 
@@ -121,7 +122,7 @@ fi
 
 direct() {
   compose exec -T probe curl --silent --output /dev/null --write-out '%{http_code}' \
-    --user "admin:$AUTH_PASSWORD" --header "Host: $1" http://web-terminal-server:7681/healthz
+    --config - --header "Host: $1" http://web-terminal-server:7681/healthz <"$app_login"
 }
 code="$(direct other.example.com)"
 [ "$code" = 403 ] || die "the app answered $code to a Host it does not list"
@@ -152,7 +153,7 @@ docker rm --force "$holder" >/dev/null
 [ -n "$new_ip" ] && [ "$new_ip" != "$old_ip" ] \
   || die "the recreated app has address '$new_ip', the same as before, so this check proves nothing"
 wait_for 60 "the proxy reaches the recreated app at its new address $new_ip" \
-  answers 200 --user "admin:$AUTH_PASSWORD" "https://app.example.com/healthz"
+  answers 200 --config "$app_login" "https://app.example.com/healthz"
 
 echo "== Pass 3: the app moved to its own compose file, following the guide's steps"
 # The guide's steps: delete the app's service from the proxy's compose file, run
@@ -170,7 +171,7 @@ add_project rp-app examples/reverse-proxy/app
 configure_npm
 project rp-app up --detach --quiet-pull --wait --wait-timeout 180
 wait_for 180 "the proxy routes app.example.com to web-terminal-server from its own compose project" \
-  answers 200 --user "admin:$AUTH_PASSWORD" "https://app.example.com/healthz"
+  answers 200 --config "$app_login" "https://app.example.com/healthz"
 check --mode app --scheme https --password-env AUTH_PASSWORD
 logged="$(project rp-app logs --no-color web-terminal-server | grep 'path=/api/sessions ' | grep -o 'client_ip=[^ ]*' | tail -n 1 || true)"
 [ "$logged" = "client_ip=$CLIENT_IP" ] || die "the app in its own project logged '${logged:-no client_ip}', not client_ip=$CLIENT_IP"

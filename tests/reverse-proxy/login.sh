@@ -88,7 +88,8 @@ if [ "$proxy" = npm ]; then
 fi
 wait_for 180 "the proxy asks for the login" \
   answers 401 "https://app.example.com/headers"
+login="$(curl_config login user "admin:$LOGIN_PASSWORD")"
 wait_for 60 "the proxy lets the login through to the backend" \
-  answers 200 --user "admin:$LOGIN_PASSWORD" "https://app.example.com/headers"
+  answers 200 --config "$login" "https://app.example.com/headers"
 
 check --mode login --scheme https --password-env LOGIN_PASSWORD --idle 100

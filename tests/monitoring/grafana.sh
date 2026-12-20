@@ -19,6 +19,7 @@ printf '%s\n' "$GRAFANA_PASSWORD" >"$WORK/secrets/grafana_admin_password"
 # The guide's step 1, as written.
 chmod 600 "$WORK/secrets/grafana_admin_password"
 sudo chown 472:0 "$WORK/secrets/grafana_admin_password"
+grafana_login="$(curl_config grafana user "admin:$GRAFANA_PASSWORD")"
 # The files a reader gets by default, for the image a reader runs by default.
 # The log rules come from cert-converter, which keeps a LogQL file.
 (
@@ -49,7 +50,7 @@ loki_rules() {
 wait_for 120 "Loki's ruler loaded the shipped LogQL rules" loki_rules
 
 grafana() {
-  curl -fsS --max-time 10 --user "admin:$GRAFANA_PASSWORD" "http://127.0.0.1:3000$1"
+  curl -fsS --max-time 10 --config "$grafana_login" "http://127.0.0.1:3000$1"
 }
 wait_for 120 "Grafana answers with the password from the secret file" grafana /api/health
 
