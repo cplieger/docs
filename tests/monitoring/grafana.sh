@@ -15,11 +15,11 @@ printf 'http://alert-receiver.invalid/\n' >"$WORK/alertmanager/webhook_url"
 chmod 600 "$WORK/alertmanager/webhook_url"
 sudo chown 65534:65534 "$WORK/alertmanager/webhook_url"
 mkdir -p "$WORK/secrets"
-printf '%s\n' "$GRAFANA_PASSWORD" >"$WORK/secrets/grafana_admin_password"
+(umask 077 && printf '%s\n' "$GRAFANA_PASSWORD" >"$WORK/secrets/grafana_admin_password")
 # The guide's step 1, as written.
 chmod 600 "$WORK/secrets/grafana_admin_password"
 sudo chown 472:0 "$WORK/secrets/grafana_admin_password"
-grafana_login="$(curl_config grafana user "admin:$GRAFANA_PASSWORD")"
+grafana_login="$(curl_config user "admin:$GRAFANA_PASSWORD")"
 # The files a reader gets by default, for the image a reader runs by default.
 # The log rules come from cert-converter, which keeps a LogQL file.
 (

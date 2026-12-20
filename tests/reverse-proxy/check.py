@@ -280,7 +280,7 @@ def login(proxy: Proxy, idle: int, slow: int) -> None:
     _, resp = proxy.request("GET", "/headers")
     seen = json.loads(resp.read()) if resp.status == 200 else {}
     report(resp.status == 200, f"GET /headers with the right login answers {resp.status}")
-    report("authorization" not in seen, f"the backend gets no Authorization header: {seen.get('authorization')!r}")
+    report("authorization" not in seen, "the backend gets no Authorization header")
     protocol(proxy, idle, slow)
 
 

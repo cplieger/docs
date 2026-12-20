@@ -10,7 +10,7 @@ use_example hardening examples/hardening
 mkdir -p "$WORK/secrets"
 token="$(openssl rand -hex 16)"
 # The guide's step 2, with the token kept for the beat below.
-echo "nightly-backup:$token" >"$WORK/secrets/beat_tokens"
+(umask 077 && printf 'nightly-backup:%s\n' "$token" >"$WORK/secrets/beat_tokens")
 # A well-formed address that is never called: knell posts only when a beat misses its 26 h deadline.
 printf 'https://discord.com/api/webhooks/0/example\n' >"$WORK/secrets/discord_webhook_url"
 # The guide's step 4, as written.
@@ -53,8 +53,10 @@ pass "knell is healthy on a read-only root with no tmpfs of its own"
 expect "the port binding" '{{json .HostConfig.PortBindings}}' '{"9190/tcp":[{"HostIp":"127.0.0.1","HostPort":"9190"}]}'
 
 beat() {
+  local config
+  config="$(curl_config header "Authorization: Bearer $1")" || return 1
   curl --silent --output /dev/null --write-out '%{http_code}' --request POST \
-    --config "$(curl_config beat header "Authorization: Bearer $1")" http://127.0.0.1:9190/beat/nightly-backup
+    --config "$config" http://127.0.0.1:9190/beat/nightly-backup
 }
 code="$(beat "$token")"
 [ "$code" = 200 ] || die "a beat with the token from the secret file got $code"

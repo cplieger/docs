@@ -125,12 +125,12 @@ http_ok() {
   curl -fsS --max-time 5 -o /dev/null "$1"
 }
 
-# curl_config NAME OPTION VALUE writes the curl config line OPTION = "VALUE",
-# with no double quote or backslash in VALUE, to a mode 600 file in WORK and
-# prints its path, so a password reaches curl through --config instead of a
-# command line any local user can read.
+# curl_config OPTION VALUE writes the curl config line OPTION = "VALUE", with no
+# double quote or backslash in VALUE, to a new mode 600 file in WORK and prints
+# its path; when the file cannot be written it fails and prints nothing.
 curl_config() {
-  local file="$WORK/$1.curlrc"
-  (umask 077 && printf '%s = "%s"\n' "$2" "$3" >"$file")
+  local file
+  file="$(mktemp "$WORK/curlrc.XXXXXX")" || return 1
+  printf '%s = "%s"\n' "$1" "$2" >"$file" || return 1
   printf '%s\n' "$file"
 }
