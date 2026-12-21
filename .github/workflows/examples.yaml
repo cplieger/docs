@@ -73,7 +73,7 @@ jobs:
       - name: Validate the example Renovate config
         run: |
           # renovate: datasource=npm depName=renovate
-          VERSION=45.42.0
+          VERSION=45.43.1
           npx --yes --package "renovate@${VERSION}" -- renovate-config-validator --strict examples/images/renovate.json
 
   hardening:
