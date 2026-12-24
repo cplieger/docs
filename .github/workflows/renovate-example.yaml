@@ -1,0 +1,36 @@
+# Checks the sample Renovate config that docs/images.md shows. Renovate itself
+# is released several times a day, so the check has its own workflow: a version
+# bump here does not boot the examples that examples.yaml tests.
+#
+# Pull requests only: main changes through them, and nothing else affects the
+# result.
+name: Renovate example
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "examples/images/renovate.json"
+      - ".github/workflows/renovate-example.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renovate-example-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the example Renovate config
+        run: |
+          # renovate: datasource=npm depName=renovate
+          VERSION=45.44.5
+          npx --yes --package "renovate@${VERSION}" -- renovate-config-validator --strict examples/images/renovate.json
