@@ -14,7 +14,126 @@ The tools on this page are all free and open source:
 - [Alertmanager](https://prometheus.io/docs/alerting/latest/alertmanager/) groups the alerts and sends them to a webhook, Discord or email.
 - [Grafana](https://grafana.com/docs/grafana/latest/) shows dashboards built from the metrics and the logs.
 
+If that is more than you need, [Messages without the stack](#messages-without-the-stack) shows one small program that sends a message when an app logs an error or crashes.
+
 Start with Alloy, Prometheus, Loki and Alertmanager. Prometheus checks the apps' metric rules, Loki checks their log rules, and Alertmanager sends you the alerts. Every app with a metrics page ships a metric rule that alerts when the app stops answering, and only a metric store such as Prometheus can check that rule. Add Grafana when you want dashboards. If you already run [VictoriaMetrics](https://docs.victoriametrics.com/) with vmalert, or [Grafana Mimir](https://grafana.com/docs/mimir/latest/), it loads the same metric rule files in place of Prometheus.
+
+## Messages without the stack
+
+If you only want a message when an app logs an error or crashes, one small program is enough. [LoggiFly](https://clemcer.github.io/loggifly/) reads the logs of the containers you name. It sends a message for an error line, a crash, an out-of-memory stop or a failed health check. Consider [Dozzle](https://dozzle.dev/) if you also want to read your logs in the browser. It sends messages as well, and you set them up on its page.
+
+This way has limits:
+
+- It does not load the alert rules the apps ship.
+- It cannot tell you that something is missing, for example that a nightly backup did not run.
+- Some images also pass on lines of another program, such as Postfix. Those look different and send no message.
+- It misses what happens while it is stopped, and the first lines of a container that has just started.
+- It holds back a second message of the same kind from the same container for 15 minutes.
+- It keeps no metrics and no log history.
+
+If you need one of these, use the [starting stack](#the-starting-stack).
+
+To copy the example, run `git clone https://github.com/cplieger/docs.git`, then `cp -r docs/examples/monitoring/messages-only messages`. The `messages` folder then holds these two files.
+
+`compose.yaml`:
+
+<!-- include: examples/monitoring/messages-only/compose.yaml -->
+
+```yaml
+# Messages from the apps' logs, without Loki, Prometheus and Alertmanager.
+# LoggiFly reads the logs of the containers its config names and sends a message for errors and crashes.
+# See docs/monitoring.md, "Messages without the stack".
+services:
+  loggifly:
+    image: ghcr.io/clemcer/loggifly:v2.2.0
+    container_name: loggifly
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    environment:
+      DOCKER_HOST: "tcp://socket-proxy:2375"
+      # Where the messages go. Set it in a .env file next to this file.
+      APPRISE_URL: "${APPRISE_URL:?set APPRISE_URL in .env}"
+    volumes:
+      - "./config:/config:ro"
+    depends_on:
+      - socket-proxy
+    networks:
+      - default
+      - docker-api
+
+  # Refuses requests to start, stop, change or delete a container. Reading stays allowed.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: loggifly-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - docker-api
+
+# A network of its own without a way out, so no other container reaches the Docker API.
+networks:
+  docker-api:
+    internal: true
+```
+
+<!-- /include -->
+
+`config/config.yaml`:
+
+<!-- include: examples/monitoring/messages-only/config/config.yaml -->
+
+```yaml
+# Which containers LoggiFly watches, and what it sends a message for.
+# LoggiFly reads this file again when you save it, and sends a message. If none comes, restart it.
+settings:
+  system_notifications:
+    start: true  # one message at each start, which shows that messages reach you
+    shutdown: false
+    config_reload: true
+    monitor_event: false
+
+containers:
+  defaults:
+    trigger_cooldown: 900  # at most one message in 15 minutes for each kind of problem in each container
+
+  keywords:
+    # Error lines written as level=ERROR or "level":"error", as our apps and Caddy write them.
+    - regex: '(?i)^(time=\S+ )?level=error\s|^\{[^{]*"level":\s*"error"'
+      title_template: "{{ container_name }} logged an error"
+
+  container_events:
+    - event: crash  # it stopped with an exit code other than 0
+    - event: oom  # the system stopped it because memory ran out
+    - event: unhealthy  # its own health check fails
+
+  rules:
+    # Put your containers' names here, as docker ps shows them.
+    - match:
+        include:
+          container_names:
+            - "alert-test"
+            - "caddy"
+            - "cert-converter"
+```
+
+<!-- /include -->
+
+Then start it:
+
+1. In `config/config.yaml`, replace `caddy` and `cert-converter` with the names of your containers, as `docker ps` shows them. Keep `alert-test` for the test below.
+2. In the `messages` folder, run `touch .env && chmod 600 .env`. The file will hold an address that works like a password.
+3. Put one line into `.env`: `APPRISE_URL='<address>'`, where `<address>` is the place your messages go to. For Discord it is `discord://<webhook id>/<webhook token>`, with the last two parts of the channel's webhook address. [Apprise's list of services](https://appriseit.com/services/) shows the form for every other service.
+4. Run `docker compose up -d` in the folder. LoggiFly sends you a message that lists the containers it watches. If one of yours is missing, it is not running or its name is misspelled.
+5. Then run `docker run --rm --name alert-test alpine sh -c 'sleep 10; echo level=ERROR msg=test; sleep 20'`. A message titled "alert-test logged an error" arrives.
+
+If no message arrives, run `docker compose logs loggifly`. Before you repeat the test, run `docker compose restart loggifly`, because a second message within 15 minutes is held back.
+
+LoggiFly reaches Docker through a second container, which refuses requests to start, stop, change or delete a container. Reading is still a lot of access. Whoever takes over LoggiFly can read the settings, logs and files of every container on this host, passwords included. So only LoggiFly is on that network, and it publishes no port.
 
 ## The starting stack
 

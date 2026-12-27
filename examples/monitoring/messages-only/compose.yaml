@@ -1,0 +1,39 @@
+# Messages from the apps' logs, without Loki, Prometheus and Alertmanager.
+# LoggiFly reads the logs of the containers its config names and sends a message for errors and crashes.
+# See docs/monitoring.md, "Messages without the stack".
+services:
+  loggifly:
+    image: ghcr.io/clemcer/loggifly:v2.2.0
+    container_name: loggifly
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    environment:
+      DOCKER_HOST: "tcp://socket-proxy:2375"
+      # Where the messages go. Set it in a .env file next to this file.
+      APPRISE_URL: "${APPRISE_URL:?set APPRISE_URL in .env}"
+    volumes:
+      - "./config:/config:ro"
+    depends_on:
+      - socket-proxy
+    networks:
+      - default
+      - docker-api
+
+  # Refuses requests to start, stop, change or delete a container. Reading stays allowed.
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: loggifly-socket-proxy
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    networks:
+      - docker-api
+
+# A network of its own without a way out, so no other container reaches the Docker API.
+networks:
+  docker-api:
+    internal: true

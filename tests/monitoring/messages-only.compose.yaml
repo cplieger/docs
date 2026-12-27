@@ -1,0 +1,9 @@
+# Test-only services beside the guide's messages-only example: a webhook that keeps what it gets.
+services:
+  sink:
+    image: python:3.15.3-alpine
+    command: ["python3", "/sink.py"]
+    volumes:
+      - "${DOCS_ROOT}/tests/sink.py:/sink.py:ro"
+    ports:
+      - "127.0.0.1:8080:8080"
