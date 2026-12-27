@@ -1,0 +1,30 @@
+# Which containers LoggiFly watches, and what it sends a message for.
+# LoggiFly reads this file again when you save it.
+settings:
+  system_notifications:
+    start: true  # one message at each start, which shows that messages reach you
+    shutdown: false
+    config_reload: true
+    monitor_event: false
+
+containers:
+  defaults:
+    trigger_cooldown: 900  # at most one message in 15 minutes for each kind of problem in each container
+
+  keywords:
+    # An error line of any cplieger app, as text (level=ERROR) or as JSON ("level":"error").
+    - regex: '(?i)\blevel"?[=:]\s?"?error\b'
+
+  container_events:
+    - event: crash  # it stopped with an error
+    - event: oom  # the system stopped it because memory ran out
+    - event: unhealthy  # its own health check fails
+
+  rules:
+    # Put your containers' names here, as docker ps shows them.
+    - match:
+        include:
+          container_names:
+            - "alert-test"
+            - "caddy"
+            - "cert-converter"
