@@ -42,6 +42,7 @@ run not-listed alpine:3.24.2 sh -c 'sleep 10; echo "level=ERROR msg=\"unlisted e
 
 wait_for 60 "an error line as text sent a message" at_least_one 'text error'
 wait_for 60 "an error line as JSON sent a message" at_least_one 'json error'
+at_least_one 'alert-test logged an error' || die "the message's title does not name the container"
 wait_for 60 "a crash sent a message" at_least_one '(?i)caddy.*(crash|exit)|(crash|exit).*caddy'
 wait_for 60 "a failed health check sent a message" at_least_one '(?i)unhealthy'
 
