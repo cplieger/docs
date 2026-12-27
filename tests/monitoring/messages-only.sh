@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Boots the guide's messages-only example with a test webhook as the destination.
-# Checks that an error line, as text and as JSON, a crash and a failed health check
-# each send a message, that a calm line and an unlisted container send none, that a
-# repeated error waits for the cooldown, and that the socket proxy refuses a change.
+# Checks that an error line, as text and as JSON, a crash, an out-of-memory stop and a
+# failed health check each send a message, that calm lines and an unlisted container
+# send none, that a repeated error waits, and that the socket proxy refuses a change.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR
 source "$(dirname "$0")/../lib.sh"
@@ -11,11 +11,16 @@ use_example monitoring-messages examples/monitoring/messages-only
 add_override tests/monitoring/messages-only.compose.yaml
 export APPRISE_URL="json://sink:8080/"
 
+# The example names its containers, so the probes take those names. A container that
+# already has one belongs to somebody else: the test stops, and removes only its own.
+PROBES=()
 remove_probes() {
-  docker rm --force alert-test caddy cert-converter not-listed >/dev/null 2>&1 || true
+  [ "${#PROBES[@]}" -eq 0 ] || docker rm --force "${PROBES[@]}" >/dev/null 2>&1 || true
 }
 CLEANUP_FUNCS+=(remove_probes)
-remove_probes
+for name in alert-test caddy cert-converter not-listed; do
+  ! docker container inspect "$name" >/dev/null 2>&1 || die "a container named $name exists on this host"
+done
 
 # messages PATTERN: how many messages so far hold PATTERN in their title or text.
 messages() {
@@ -33,18 +38,22 @@ wait_for 90 "LoggiFly sent its start message" at_least_one '(?i)loggifly'
 run() {
   local name="$1"
   shift
-  docker run --detach --name "$name" "$@" >/dev/null
+  PROBES+=("$(docker run --detach --name "$name" "$@")")
 }
-run alert-test alpine:3.24.2 sh -c 'sleep 10; echo "level=INFO msg=\"calm line\""; echo "level=ERROR msg=\"text error\""; sleep 5; echo "level=ERROR msg=\"second error\""; sleep 600'
+run alert-test alpine:3.24.2 sh -c 'sleep 10; echo "level=INFO msg=\"calm line\""; echo "level=INFO msg=\"calm line, a peer said level=ERROR\""; echo "time=2026-01-02T03:04:05.678Z level=ERROR msg=\"text error\""; sleep 5; echo "level=ERROR msg=\"second error\""; sleep 600'
 run caddy alpine:3.24.2 sh -c 'sleep 10; echo "{\"level\":\"error\",\"msg\":\"json error\"}"; sleep 5; exit 3'
 run cert-converter --health-cmd false --health-interval 2s --health-retries 2 alpine:3.24.2 sleep 600
 run not-listed alpine:3.24.2 sh -c 'sleep 10; echo "level=ERROR msg=\"unlisted error\""; sleep 600'
 
 wait_for 60 "an error line as text sent a message" at_least_one 'text error'
 wait_for 60 "an error line as JSON sent a message" at_least_one 'json error'
-at_least_one 'alert-test logged an error' || die "the message's title does not name the container"
+curl -fsS http://127.0.0.1:8080/ | jq --exit-status 'any(.[]; .title == "alert-test logged an error")' >/dev/null \
+  || die "no message is titled after its container"
 wait_for 60 "a crash sent a message" at_least_one '(?i)caddy.*(crash|exit)|(crash|exit).*caddy'
 wait_for 60 "a failed health check sent a message" at_least_one '(?i)unhealthy'
+docker rm --force cert-converter >/dev/null
+run cert-converter --memory 16m --memory-swap 16m alpine:3.24.2 sh -c 'sleep 10; tail /dev/zero'
+wait_for 60 "an out-of-memory stop sent a message" at_least_one '(?i)cert-converter.*(oom|memory)|(oom|memory).*cert-converter'
 
 sleep 15
 [ "$(messages 'calm line')" = 0 ] || die "an INFO line sent a message"

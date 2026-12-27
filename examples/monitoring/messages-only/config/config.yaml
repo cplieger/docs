@@ -1,5 +1,5 @@
 # Which containers LoggiFly watches, and what it sends a message for.
-# LoggiFly reads this file again when you save it.
+# LoggiFly reads this file again when you save it, and sends a message. If none comes, restart it.
 settings:
   system_notifications:
     start: true  # one message at each start, which shows that messages reach you
@@ -12,12 +12,12 @@ containers:
     trigger_cooldown: 900  # at most one message in 15 minutes for each kind of problem in each container
 
   keywords:
-    # An error line of any cplieger app, as text (level=ERROR) or as JSON ("level":"error").
-    - regex: '(?i)\blevel"?[=:]\s?"?error\b'
+    # Error lines written as level=ERROR or "level":"error", as our apps and Caddy write them.
+    - regex: '(?i)^(time=\S+ )?level=error\s|^\{[^{]*"level":\s*"error"'
       title_template: "{{ container_name }} logged an error"
 
   container_events:
-    - event: crash  # it stopped with an error
+    - event: crash  # it stopped with an exit code other than 0
     - event: oom  # the system stopped it because memory ran out
     - event: unhealthy  # its own health check fails
 

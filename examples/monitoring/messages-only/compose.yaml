@@ -1,5 +1,5 @@
 # Messages from the apps' logs, without Loki, Prometheus and Alertmanager.
-# LoggiFly reads the logs of the containers its config names and sends a message for each error.
+# LoggiFly reads the logs of the containers its config names and sends a message for errors and crashes.
 # See docs/monitoring.md, "Messages without the stack".
 services:
   loggifly:
@@ -20,7 +20,7 @@ services:
       - default
       - docker-api
 
-  # Lets LoggiFly read containers and their logs, and refuses every request that changes something.
+  # Refuses requests to start, stop, change or delete a container. Reading stays allowed.
   socket-proxy:
     image: tecnativa/docker-socket-proxy:v0.5.0
     container_name: loggifly-socket-proxy
