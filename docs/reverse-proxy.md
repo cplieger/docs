@@ -495,7 +495,7 @@ subflux's [reverse proxy section](https://github.com/cplieger/subflux/blob/main/
 
 List only the proxy, never the whole network. Any address on the list can choose the visitor address the app sees.
 
-If your proxy runs on the Docker host itself and not in a container, the app usually sees the gateway address of its Docker network, not `127.0.0.1`. To find the right address, leave `TRUSTED_PROXIES` empty and open the app once through the proxy. The app's log shows the address as `client_ip`. Put that address in `TRUSTED_PROXIES`.
+If your proxy runs on the Docker host itself and not in a container, the app usually sees the gateway address of its Docker network, not `127.0.0.1`. To find the right address, leave `TRUSTED_PROXIES` empty and open the app once through the proxy. The app's log shows the address as `client_ip`. Put that address in `TRUSTED_PROXIES`. Publish the app's port on `127.0.0.1` only, such as `127.0.0.1:7681:7681`, so nobody can reach the app without the proxy.
 
 Docker gives containers new addresses when they are recreated. So the examples fix the proxy at `172.30.0.2` and keep other containers in the upper half of the range. If `172.30.0.0/24` is already in use on your host, `docker compose up` says so. Pick another private range and change all four places in the proxy's `compose.yaml`. `ipv4_address` and `TRUSTED_PROXIES` take the proxy's new address, and `subnet` and `ip_range` take the new range. An app with its own compose file takes the new address in its `TRUSTED_PROXIES` too.
 
