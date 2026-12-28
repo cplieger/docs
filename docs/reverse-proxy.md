@@ -91,7 +91,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     networks:
       - proxy  # no ports line, so Docker does not publish the app on a host port
 
@@ -214,7 +214,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     networks:
       - proxy  # no ports line, so Docker does not publish the app on a host port
 
@@ -335,7 +335,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.app.rule=Host(`app.example.com`)"
@@ -390,7 +390,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     networks:
       - proxy  # no ports line, so Docker does not publish the app on a host port
 
@@ -453,7 +453,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     labels:  # only Traefik reads these, the other proxies ignore them
       - "traefik.enable=true"
       - "traefik.http.routers.app.rule=Host(`app.example.com`)"
@@ -477,9 +477,15 @@ The proxy keeps its fixed address on the shared network, so `TRUSTED_PROXIES` st
 Two settings on the app match the proxy:
 
 - `ALLOWED_HOSTS` lists every name you open the app at, without `https://` or a port. The app reads only the `Host` header and ignores `X-Forwarded-Host`, so the proxy must pass the original `Host`, which all four examples do. A request for a name not on the list gets `403` with `host not allowed`. The app's own healthcheck uses `localhost` from inside the container and is always allowed. A scraper or uptime prober in another container calls the app by its container name, so add that name to `ALLOWED_HOSTS` too. subflux sets the same list as `allowed_hosts` in its config file.
-- `TRUSTED_PROXIES` lists the proxy's address. The app then reads the visitor's address from `X-Forwarded-For` and writes it in its access log as `client_ip`. Without it, the log shows the proxy's address. Each entry is an address or a range such as `172.30.0.0/24`, and the app ignores an entry it cannot read, with a warning.
+- `TRUSTED_PROXIES` lists the proxy's address. The app then reads the visitor's address from `X-Forwarded-For` and writes it in its access log as `client_ip`. Without it, the log shows the proxy's address. Each entry is an address such as `172.30.0.2` or a range, and the app ignores an entry it cannot read, with a warning.
 
-In web-terminal-server, web-terminal-kiro and marotte, the list changes only the address in the logs. knell also limits failed tokens per visitor address, so without its proxy on the list every visitor behind the proxy shares one limit. subflux sets the same list as `trusted_proxies` in its config file, and uses it for more:
+The list also decides whose failed logins count together:
+
+- web-terminal-server with `AUTH_PASSWORD` blocks an address after 10 wrong passwords within 15 minutes, for the right password too. Without the proxy on the list, all visitors behind it count as one address. A stranger's wrong passwords can then stop you from logging in with a new browser.
+- knell limits failed tokens per address, so there too all visitors would share one limit. It still records a ping with a valid token.
+- In web-terminal-kiro and marotte, the list changes only the address in the logs.
+
+subflux sets the same list as `trusted_proxies` in its config file, and uses it for more:
 
 - It reads `X-Forwarded-Proto` only from a trusted proxy. When that header says `https`, its login cookie is sent over HTTPS only. Without the proxy on the list, subflux ignores the header and sends its plain-HTTP cookie, even to visitors on HTTPS.
 - It limits failed logins per visitor address, and records that address with each login.
@@ -488,6 +494,8 @@ In web-terminal-server, web-terminal-kiro and marotte, the list changes only the
 subflux's [reverse proxy section](https://github.com/cplieger/subflux/blob/main/docs/hardening.md#running-behind-a-reverse-proxy) has the details.
 
 List only the proxy, never the whole network. Any address on the list can choose the visitor address the app sees.
+
+If your proxy runs on the Docker host itself and not in a container, the app usually sees the gateway address of its Docker network, not `127.0.0.1`. To find the right address, leave `TRUSTED_PROXIES` empty and open the app once through the proxy. The app's log shows the address as `client_ip`. Put that address in `TRUSTED_PROXIES`. Publish the app's port on `127.0.0.1` only, such as `127.0.0.1:7681:7681`, so nobody can reach the app without the proxy.
 
 Docker gives containers new addresses when they are recreated. So the examples fix the proxy at `172.30.0.2` and keep other containers in the upper half of the range. If `172.30.0.0/24` is already in use on your host, `docker compose up` says so. Pick another private range and change all four places in the proxy's `compose.yaml`. `ipv4_address` and `TRUSTED_PROXIES` take the proxy's new address, and `subnet` and `ip_range` take the new range. An app with its own compose file takes the new address in its `TRUSTED_PROXIES` too.
 

@@ -22,7 +22,7 @@ services:
     environment:
       AUTH_PASSWORD: "${AUTH_PASSWORD:?put AUTH_PASSWORD=<a long password> in .env}"
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     networks:
       - proxy  # no ports line, so Docker does not publish the app on a host port
 

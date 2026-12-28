@@ -80,7 +80,7 @@ services:
     init: true  # required, it cleans up the processes each terminal tab leaves behind
     environment:
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     volumes:
       - "./config:/config"  # kiro-cli sign-in, installed tools and settings. The disk must allow running programs.
       - "./workspace:/workspace"  # your repositories
@@ -209,7 +209,7 @@ services:
     init: true  # required, it cleans up the processes each terminal tab leaves behind
     environment:
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     volumes:
       - "./config:/config"  # kiro-cli sign-in, installed tools and settings. The disk must allow running programs.
       - "./workspace:/workspace"  # your repositories
@@ -262,7 +262,7 @@ services:
     init: true  # required, it cleans up the processes each terminal tab leaves behind
     environment:
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.app.rule=Host(`app.example.com`)"
@@ -338,7 +338,7 @@ services:
     init: true  # required, it cleans up the processes each terminal tab leaves behind
     environment:
       ALLOWED_HOSTS: "app.example.com"  # the name you open it at, any other name is refused
-      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app logs the visitor's address
+      TRUSTED_PROXIES: "172.30.0.2"  # the proxy, so the app knows the visitor's address
     volumes:
       - "./config:/config"  # kiro-cli sign-in, installed tools and settings. The disk must allow running programs.
       - "./workspace:/workspace"  # your repositories
