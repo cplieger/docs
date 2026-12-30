@@ -72,7 +72,6 @@ Some images read a secret from such a file when you append `_FILE` to the variab
 | knell | `BEAT_TOKENS`, `DISCORD_WEBHOOK_URL` |
 | plex-exporter | `PLEX_TOKEN` |
 | plex-language-sync | `PLEX_URL`, `PLEX_TOKEN` |
-| tautulli-remap | `TAUTULLI_API_KEY`, `PLEX_TOKEN` |
 
 plex-language-sync also removes spaces and line breaks around `PLEX_URL` and `PLEX_TOKEN`, from the file or the variable, and refuses a blank value.
 
@@ -97,7 +96,6 @@ Folders an image keeps its data in, such as cert-converter's `/output`, pg-autod
 | [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md) | Its trigger socket and its home folder | `/tmp` |
 | [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md) | The run lock that keeps two runs from overlapping | `/tmp` |
 | [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md) | Its health marker, which this image still keeps in `/tmp` | `/tmp` |
-| [tautulli-remap](https://github.com/cplieger/tautulli-remap/blob/main/docs/hardening.md) | The run lock that keeps two passes from running at once | `/tmp` |
 | [web-terminal-server](https://github.com/cplieger/web-terminal-server/blob/main/docs/hardening.md) | The files of the programs its terminals run, and the shell's home folder | `/tmp` and `/root` |
 | [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md#read-only-root) | kiro-cli's logs and what its shell and agent programs write there. As root, also the file that puts the tools folder on the shell's `PATH` | `/tmp`, and `/etc/profile.d` when it runs as root |
 | [web-terminal-kiro](https://github.com/cplieger/web-terminal-kiro/blob/dev/docs/hardening.md#read-only-root) | Its tab titles and what the programs in its tabs write there | `/tmp` |
@@ -125,7 +123,7 @@ Each image sets the user it runs as. `user:` in the compose file overrides it. S
 
 | User | Images |
 | --- | --- |
-| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-age](https://github.com/cplieger/docker-age/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md), [tautulli-remap](https://github.com/cplieger/tautulli-remap/blob/main/docs/hardening.md) |
+| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-age](https://github.com/cplieger/docker-age/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md) |
 | 65534 | [knell](https://github.com/cplieger/knell/blob/main/docs/hardening.md) |
 | 12021 | [docker-renovate-scheduler](https://github.com/cplieger/docker-renovate-scheduler/blob/main/docs/hardening.md) |
 | root | [docker-caddy](https://github.com/cplieger/docker-caddy/blob/main/docs/hardening.md), [docker-keepalived](https://github.com/cplieger/docker-keepalived/blob/main/docs/hardening.md), [docker-nut-upsd](https://github.com/cplieger/docker-nut-upsd/blob/main/docs/hardening.md), [docker-radvd](https://github.com/cplieger/docker-radvd/blob/main/docs/hardening.md), [docker-smtp-relay](https://github.com/cplieger/docker-smtp-relay/blob/main/docs/hardening.md), [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md), [web-terminal-kiro](https://github.com/cplieger/web-terminal-kiro/blob/dev/docs/hardening.md), [web-terminal-server](https://github.com/cplieger/web-terminal-server/blob/main/docs/hardening.md) |
@@ -180,7 +178,7 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | web-terminal-kiro | `9848` | `LISTEN_ADDR` | The web page and `/healthz` |
 | web-terminal-server | `7681` | `LISTEN_ADDR` | The web page and `/healthz` |
 
-For an app with no setting, publish another host port instead, such as `"9300:9118"`. docker-age, docker-keepalived, docker-radvd, forge-scout and tautulli-remap open no port.
+For an app with no setting, publish another host port instead, such as `"9300:9118"`. docker-age, docker-keepalived, docker-radvd and forge-scout open no port.
 
 An app's `/metrics` page answers without a login. Let your scraper reach it on the `monitoring` network, as [Reaching an app's metrics page](monitoring.md#reaching-an-apps-metrics-page) shows, rather than through a published port.
 
