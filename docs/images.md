@@ -1,6 +1,6 @@
 # Image tags, updates and verification
 
-This page explains which tag of a cplieger image to run and how updates reach you. It also shows how to check that an image was built by its release workflow. It is for anyone who runs a `ghcr.io/cplieger/*` or `docker.io/cplieger/*` image.
+This page explains which tag of a cplieger image to run and how updates reach you. It also shows how to check that an image was built by its release workflow. It is for anyone who runs a `ghcr.io/cplieger/*` or `docker.io/cplieger/*` image. The apps move to another address one after the other, and [Apps that have moved](#apps-that-have-moved) says what is different there.
 
 ## Where the images are
 
@@ -355,6 +355,50 @@ else
   echo "The file of $release lists the same packages as the list signed into this image."
 fi
 # endregion: release-sbom
+```
+
+<!-- /include -->
+
+## Apps that have moved
+
+The apps move from the account cplieger to the organization [escarcelle](https://github.com/escarcelle), one after the other. The old GitHub address of an app leads you to the new one by itself.
+
+- A new version of an app that has moved is published as `ghcr.io/escarcelle/<app>`, and only there. Your image from the old address goes on working.
+- The version numbers begin again at 1.0.0. Before that version is out, `dev` points to the newest test version. Keep the image you have until then, unless you want to try a test version.
+- From version 1.0.0 on, `latest`, `vX`, `vX.Y` and `vX.Y.Z` mean what [Which tag to use](#which-tag-to-use) says. They never point to a test version.
+
+To change over, put the new address into your compose file and follow the release notes of version 1.0.0. An update tool does not do that for you, because the image has another name.
+
+GitHub keeps a signed record of where each of these images was built. One command checks it. It needs a logged-in `gh`, as in [Checking with the GitHub CLI](#checking-with-the-github-cli):
+
+<!-- include: examples/images/verify-escarcelle.sh#setup -->
+
+```sh
+app="${1:-docker-radvd}"
+tag="${2:-dev}"
+image="ghcr.io/escarcelle/${app}:${tag}"
+```
+
+<!-- /include -->
+
+<!-- include: examples/images/verify-escarcelle.sh#gh-attestation -->
+
+```sh
+gh attestation verify "oci://${image}" \
+  --repo "escarcelle/${app}" \
+  --signer-workflow escarcelle/ci/.github/workflows/publish.yaml
+```
+
+<!-- /include -->
+
+The check passes only for an image that the publication of this app has built in GitHub Actions. An image of another app, or one that somebody else has pushed, is refused.
+
+Each image carries a list of the packages inside it. This command prints it:
+
+<!-- include: examples/images/verify-escarcelle.sh#sbom -->
+
+```sh
+docker buildx imagetools inspect "$image" --format '{{ json .SBOM }}'
 ```
 
 <!-- /include -->

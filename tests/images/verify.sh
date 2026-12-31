@@ -373,3 +373,22 @@ grep -qx "The file of $match does not list the packages signed into this image."
   die "verify.sh refused the edited list before comparing it with the file of $match"
 }
 pass "a file listing another version of a package than the image is refused"
+
+# An app that has moved: its publication is checked by GitHub's record alone.
+MOVED="$DOCS_ROOT/examples/images/verify-escarcelle.sh"
+moved_app="docker-radvd"
+bash "$MOVED" "$moved_app" dev >"$OUT_FILE" 2>&1 || {
+  cat "$OUT_FILE"
+  die "verify-escarcelle.sh $moved_app dev failed"
+}
+grep -q '"SPDX"' "$OUT_FILE" || {
+  cat "$OUT_FILE"
+  die "verify-escarcelle.sh printed no list of packages for $moved_app"
+}
+pass "the test version of $moved_app is checked against its own publication"
+must_fail "an image of escarcelle checked against another of its apps" \
+  gh attestation verify "oci://ghcr.io/escarcelle/$moved_app:dev" --repo escarcelle/trial-app \
+  --signer-workflow escarcelle/ci/.github/workflows/publish.yaml
+must_fail "an image of escarcelle checked against another workflow" \
+  gh attestation verify "oci://ghcr.io/escarcelle/$moved_app:dev" --repo "escarcelle/$moved_app" \
+  --signer-workflow cplieger/ci/.github/workflows/docker-release.yaml
