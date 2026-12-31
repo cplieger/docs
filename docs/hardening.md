@@ -105,7 +105,7 @@ Under `read_only: true`, also mount a folder on docker-caddy's `/config`. Caddy 
 
 Copy each `tmpfs` line from the image's page. It sets the folder's size and, where the image allows them, `noexec`, `nosuid` and `nodev`. `noexec` stops programs in the folder from running, `nosuid` stops a program there from gaining its owner's rights, and `nodev` stops device files there from working. If an image logs `read-only file system` after you add `read_only: true`, its `docs/hardening.md` names the folder it writes to.
 
-Three images do not run with a read-only root, so run them without `read_only: true`. docker-renovate-scheduler installs the tools a repository needs into `/opt/containerbase` during a run. docker-nut-upsd writes its generated NUT configuration into `/etc/nut` at each start. docker-smtp-relay does the same with its Postfix configuration in `/etc/postfix`.
+Two images do not run with a read-only root, so run them without `read_only: true`. docker-nut-upsd writes its generated NUT configuration into `/etc/nut` at each start. docker-smtp-relay does the same with its Postfix configuration in `/etc/postfix`.
 
 marotte and web-terminal-kiro run with a read-only root until you install Debian packages through their tools engine. apt and dpkg write those packages into the image's own folders, such as `/usr` and `/var/lib/dpkg`, which no `tmpfs` can stand in for. Leave out `read_only: true` while you use one. The [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md#read-only-root) and [web-terminal-kiro](https://github.com/cplieger/web-terminal-kiro/blob/dev/docs/hardening.md#read-only-root) pages give the reason in full.
 
@@ -123,9 +123,8 @@ Each image sets the user it runs as. `user:` in the compose file overrides it. S
 
 | User | Images |
 | --- | --- |
-| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-age](https://github.com/cplieger/docker-age/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md) |
+| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md) |
 | 65534 | [knell](https://github.com/cplieger/knell/blob/main/docs/hardening.md) |
-| 12021 | [docker-renovate-scheduler](https://github.com/cplieger/docker-renovate-scheduler/blob/main/docs/hardening.md) |
 | root | [docker-caddy](https://github.com/cplieger/docker-caddy/blob/main/docs/hardening.md), [docker-keepalived](https://github.com/cplieger/docker-keepalived/blob/main/docs/hardening.md), [docker-nut-upsd](https://github.com/cplieger/docker-nut-upsd/blob/main/docs/hardening.md), [docker-radvd](https://github.com/cplieger/docker-radvd/blob/main/docs/hardening.md), [docker-smtp-relay](https://github.com/cplieger/docker-smtp-relay/blob/main/docs/hardening.md), [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md), [web-terminal-kiro](https://github.com/cplieger/web-terminal-kiro/blob/dev/docs/hardening.md), [web-terminal-server](https://github.com/cplieger/web-terminal-server/blob/main/docs/hardening.md) |
 
 Each name links to the image's `docs/hardening.md` page, which gives the profile it supports. The root images need root for their job, such as managing network interfaces, reaching USB devices, or giving a terminal full access. Their pages say what each one does as root.
@@ -164,7 +163,6 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | docker-caddy | `80`, `443` and `443/udp` | your Caddyfile | Your sites. Metrics answer on `2020` only when your Caddyfile opens that listener, and the admin API on `2019` stays on the container's own loopback |
 | docker-fclones-scheduler | none, `9469` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | docker-nut-upsd | `3493` and `9199` | `API_PORT` and `METRICS_PORT`. `METRICS_PORT=0` turns off `9199` | NUT clients on `3493`, `/metrics` and `/healthz` on `9199` |
-| docker-renovate-scheduler | none, `9470` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | docker-smtp-relay | `25`, and `9154` once set | `METRICS_PORT` for the metrics page | Mail from your apps on `25`, `/metrics` on `9154` |
 | grelot | `9737` | `LISTEN_ADDR` | The API, `/metrics` and `/healthz` |
 | knell | `9190` and `9191` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | Beats on `9190`, `/metrics` and `/healthz` on `9191` |
@@ -178,7 +176,7 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | web-terminal-kiro | `9848` | `LISTEN_ADDR` | The web page and `/healthz` |
 | web-terminal-server | `7681` | `LISTEN_ADDR` | The web page and `/healthz` |
 
-For an app with no setting, publish another host port instead, such as `"9300:9118"`. docker-age, docker-keepalived, docker-radvd and forge-scout open no port.
+For an app with no setting, publish another host port instead, such as `"9300:9118"`. docker-keepalived, docker-radvd and forge-scout open no port.
 
 An app's `/metrics` page answers without a login. Let your scraper reach it on the `monitoring` network, as [Reaching an app's metrics page](monitoring.md#reaching-an-apps-metrics-page) shows, rather than through a published port.
 
@@ -196,5 +194,4 @@ Some images do a job that needs extra rights, so they cannot run with every sett
 | [docker-radvd](https://github.com/cplieger/docker-radvd/blob/main/docs/hardening.md) | Host networking, `cap_add` of `NET_RAW`, `SETUID`, `SETGID` and `KILL` after `cap_drop: [ALL]`, and a `tmpfs` at `/run` |
 | [docker-nut-upsd](https://github.com/cplieger/docker-nut-upsd/blob/main/docs/hardening.md) | The host's USB devices and their `device_cgroup_rules`. It starts as root and drops to its `nut` user |
 | [docker-caddy](https://github.com/cplieger/docker-caddy/blob/main/docs/hardening.md) | Runs as root by default, like the official Caddy image. The page shows how to run it as another user |
-| [docker-age](https://github.com/cplieger/docker-age/blob/main/docs/hardening.md) | When it runs as root, `cap_drop: [ALL]` stops it from writing to folders other users own. The page shows the profile for its default user |
 | [docker-smtp-relay](https://github.com/cplieger/docker-smtp-relay/blob/main/docs/hardening.md) | Runs as root, because Postfix needs root to listen on port 25 and runs its workers as its own user. The page adds only `no-new-privileges` |
