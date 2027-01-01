@@ -1,6 +1,6 @@
 # Contributing to docs
 
-The [shared rules](https://github.com/escarcelle/.github/blob/dev/CONTRIBUTING.md) for commits, releases and checks apply here.
+The [shared rules](https://github.com/escarcelle/.github/blob/dev/CONTRIBUTING.md) for commits, releases and checks apply here. This repository has no `dev`, so open your pull request into `main`. Nothing here gets a version.
 
 ## Rules
 
