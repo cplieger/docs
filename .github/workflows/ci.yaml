@@ -1,29 +1,27 @@
-# Lint gate. Calls the central cplieger/ci meta workflow, which detects this
-# repo's surfaces (Markdown, workflows, shell, YAML, Python) and emits the
-# required `ci / validate` check. No paths filter, so the required check
-# always reports. Hand-maintained: this repo has no go.mod, jsr.json or
-# Dockerfile, so the sync does not deliver it. Renovate bumps the pin through
-# the `# v3` comment.
 name: CI
-
 on:
-  push:
-    branches: [main]
   pull_request:
-    branches: [main]
+  merge_group:
+  schedule:
+    - cron: "46 3 * * *"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   ci:
-    # The dead-code check uploads its findings to code scanning.
+    uses: escarcelle/ci/.github/workflows/validate.yaml@dc8bc2c86bba97c9b8adb278ac22863bcd83ea39 # v1.0.0-dev.65
+  look:
+    needs: ci
+    if: ${{ !cancelled() && github.ref_name == 'main' }}
     permissions:
-      contents: read
-      security-events: write
-    uses: cplieger/ci/.github/workflows/ci.yaml@b449b5d4179ad882a8ba7f58a5823988e8d08339 # v3
+      actions: write
+      contents: write # for the badges
+      issues: write
+      packages: read
+      security-events: write # for the list of holes in the image
+    uses: escarcelle/ci/.github/workflows/look.yaml@dc8bc2c86bba97c9b8adb278ac22863bcd83ea39 # v1.0.0-dev.65
+    with:
+      checks: ${{ needs.ci.result }}

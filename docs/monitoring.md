@@ -33,7 +33,7 @@ This way has limits:
 
 If you need one of these, use the [starting stack](#the-starting-stack).
 
-To copy the example, run `git clone https://github.com/cplieger/docs.git`, then `cp -r docs/examples/monitoring/messages-only messages`. The `messages` folder then holds these two files.
+To copy the example, run `git clone https://github.com/escarcelle/docs.git`, then `cp -r docs/examples/monitoring/messages-only messages`. The `messages` folder then holds these two files.
 
 `compose.yaml`:
 
@@ -137,7 +137,7 @@ LoggiFly reaches Docker through a second container, which refuses requests to st
 
 ## The starting stack
 
-This stack runs Alloy, Prometheus, Loki and Alertmanager. It reads the logs of every container on the same host, so your apps need no change for their log rules. To copy it to your host, run `git clone https://github.com/cplieger/docs.git`, then `cp -r docs/examples/monitoring/stack monitoring`. The `monitoring` folder then holds the files below, with the same names and subfolders.
+This stack runs Alloy, Prometheus, Loki and Alertmanager. It reads the logs of every container on the same host, so your apps need no change for their log rules. To copy it to your host, run `git clone https://github.com/escarcelle/docs.git`, then `cp -r docs/examples/monitoring/stack monitoring`. The `monitoring` folder then holds the files below, with the same names and subfolders.
 
 `compose.yaml`:
 
