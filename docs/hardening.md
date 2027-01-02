@@ -171,7 +171,7 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | plex-language-sync | none, `9471` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | seadex-scout | none, `9118` once the indexer is set up | none | The Torznab feed |
 | subflux | `8374` and `8375` | `OPS_LISTEN_ADDR` for `8375` | The web page on `8374`, `/metrics` and `/healthz` on `8375` |
-| tocsin | `29330` and `29331` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | The new name of knell, so far with test versions. Beats on `29330`, `/metrics` and `/healthz` on `29331` |
+| tocsin | `29330` and `29331` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | Test versions of knell under its new name. Beats on `29330`, `/metrics` and `/healthz` on `29331`. The stable image `ghcr.io/cplieger/knell` listens as its own row says |
 | web-terminal-kiro | `9848` | `LISTEN_ADDR` | The web page and `/healthz` |
 | web-terminal-server | `7681` | `LISTEN_ADDR` | The web page and `/healthz` |
 
