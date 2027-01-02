@@ -89,12 +89,11 @@ The mounted file keeps the owner and permissions it has on your host. An image t
 
 The cplieger Go images keep their health verdict in memory, so their health check needs no folder you add. An image that opens no port also copies that verdict to a file, `/dev/shm/<app>.healthy`, which its Docker healthcheck reads. Docker gives every container a writable `/dev/shm` in memory, also under `read_only: true`, so you add no `tmpfs` for health. knell writes no file at all, so the example has no `tmpfs` line.
 
-Folders an image keeps its data in, such as cert-converter's `/output`, pg-autodump's `/dumps` and docker-fclones-scheduler's `/cache`, are already mounts in the compose file of its README, so they stay writable. Some images also write files outside their mounts. Each of these needs a `tmpfs`, a folder kept in memory that disappears when the container stops:
+Folders an image keeps its data in, such as cert-converter's `/output` and docker-fclones-scheduler's `/cache`, are already mounts in the compose file of its README, so they stay writable. Some images also write files outside their mounts. Each of these needs a `tmpfs`, a folder kept in memory that disappears when the container stops:
 
 | Image | What it writes there | The `tmpfs` it needs |
 | --- | --- | --- |
 | [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md) | Its trigger socket and its home folder | `/tmp` |
-| [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md) | The run lock that keeps two runs from overlapping | `/tmp` |
 | [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md) | Its health marker, which this image still keeps in `/tmp` | `/tmp` |
 | [web-terminal-server](https://github.com/cplieger/web-terminal-server/blob/main/docs/hardening.md) | The files of the programs its terminals run, and the shell's home folder | `/tmp` and `/root` |
 | [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md#read-only-root) | kiro-cli's logs and what its shell and agent programs write there. As root, also the file that puts the tools folder on the shell's `PATH` | `/tmp`, and `/etc/profile.d` when it runs as root |
@@ -123,7 +122,7 @@ Each image sets the user it runs as. `user:` in the compose file overrides it. S
 
 | User | Images |
 | --- | --- |
-| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [pg-autodump](https://github.com/cplieger/pg-autodump/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md) |
+| 65532 | [cert-converter](https://github.com/cplieger/cert-converter/blob/main/docs/hardening.md), [docker-fclones-scheduler](https://github.com/cplieger/docker-fclones-scheduler/blob/main/docs/hardening.md), [forge-scout](https://github.com/cplieger/forge-scout/blob/main/docs/hardening.md), [plex-exporter](https://github.com/cplieger/plex-exporter/blob/main/docs/hardening.md), [plex-language-sync](https://github.com/cplieger/plex-language-sync/blob/main/docs/hardening.md), [seadex-scout](https://github.com/cplieger/seadex-scout/blob/main/docs/hardening.md), [subflux](https://github.com/cplieger/subflux/blob/main/docs/hardening.md) |
 | 65534 | [knell](https://github.com/cplieger/knell/blob/main/docs/hardening.md) |
 | root | [docker-caddy](https://github.com/cplieger/docker-caddy/blob/main/docs/hardening.md), [docker-keepalived](https://github.com/cplieger/docker-keepalived/blob/main/docs/hardening.md), [docker-nut-upsd](https://github.com/cplieger/docker-nut-upsd/blob/main/docs/hardening.md), [docker-radvd](https://github.com/cplieger/docker-radvd/blob/main/docs/hardening.md), [docker-smtp-relay](https://github.com/cplieger/docker-smtp-relay/blob/main/docs/hardening.md), [marotte](https://github.com/cplieger/marotte/blob/dev/docs/hardening.md), [web-terminal-kiro](https://github.com/cplieger/web-terminal-kiro/blob/dev/docs/hardening.md), [web-terminal-server](https://github.com/cplieger/web-terminal-server/blob/main/docs/hardening.md) |
 
@@ -168,11 +167,11 @@ Each app listens on the port in this table. An app with `LISTEN_ADDR` listens by
 | knell | `9190` and `9191` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | Beats on `9190`, `/metrics` and `/healthz` on `9191` |
 | manade | none, `9464` once set. `manade control-plane` opens `7464` and `7465` | `METRICS_LISTEN_ADDR`. `HOSTS_LISTEN_ADDR` and `OPS_LISTEN_ADDR` for `manade control-plane` | `/metrics` and `/healthz`. Under `manade control-plane`, the hosts' TLS link on `7464`, `/metrics` and `/healthz` on `7465` |
 | marotte | `9847` | `LISTEN_ADDR` | The web page, `/metrics` and `/healthz` |
-| pg-autodump | `9472` | `LISTEN_ADDR` | `POST /dump`, `/metrics` and `/healthz` |
 | plex-exporter | `9594` | `LISTEN_ADDR` | `/metrics` and `/healthz` |
 | plex-language-sync | none, `9471` once set | `METRICS_LISTEN_ADDR` | `/metrics` and `/healthz` |
 | seadex-scout | none, `9118` once the indexer is set up | none | The Torznab feed |
 | subflux | `8374` and `8375` | `OPS_LISTEN_ADDR` for `8375` | The web page on `8374`, `/metrics` and `/healthz` on `8375` |
+| tocsin | `29330` and `29331` | `LISTEN_ADDR` and `OPS_LISTEN_ADDR` | The new name of knell, so far with test versions. Beats on `29330`, `/metrics` and `/healthz` on `29331` |
 | web-terminal-kiro | `9848` | `LISTEN_ADDR` | The web page and `/healthz` |
 | web-terminal-server | `7681` | `LISTEN_ADDR` | The web page and `/healthz` |
 
