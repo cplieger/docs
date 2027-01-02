@@ -594,7 +594,7 @@ echo "Saved $dest"
 
 For example, `bash fetch.sh knell logql` saves `loki/rules/fake/knell.yaml`. Loki picks up new and changed rule files within a minute, with no restart. To pin the rules to the version of the app you run, add the version, as in `bash fetch.sh knell logql v2.2.1`.
 
-The log rules select on `{container="<name>"}`, where `<name>` is the `container_name` in the app's example compose file. That name can differ from the repository name. docker-caddy's container is named `caddy`, for example. If you named the container differently, change the name in the rule file too. Thresholds and time windows in the rules are starting points that you can change. Every rule carries a `severity` label of `info`, `warning` or `critical`, so you can route by it in Alertmanager.
+The log rules select on `{container="<name>"}`, where `<name>` is the `container_name` in the app's example compose file. That name can differ from the repository name. docker-caddy's container is named `caddy`, for example. If you named the container differently, change the name in the rule file too. The rules on the `dev` branch of an app in [escarcelle](https://github.com/escarcelle) select on `{service_name="<title>"}` instead, where `<title>` is the title of its image. The app's monitoring page has the Alloy rule that sets this label. Thresholds and time windows in the rules are starting points that you can change. Every rule carries a `severity` label of `info`, `warning` or `critical`, so you can route by it in Alertmanager.
 
 To check that Loki loaded the file, run `curl -s http://localhost:3100/loki/api/v1/rules` on the host. Each loaded group is listed by name. A file Loki cannot read is reported in `docker compose logs loki`.
 
