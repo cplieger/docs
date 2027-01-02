@@ -498,7 +498,7 @@ Earlier versions of this guide started with Alloy, Loki and Alertmanager only. T
 | On a stack with Loki and no Prometheus | Apps |
 | --- | --- |
 | Every alert the app ships | docker-keepalived, docker-radvd, docker-smtp-relay, forge-scout, seadex-scout |
-| The alerts of `alerts/logql.yaml`, the app's alternative to its metric rules. A log rule tells you when the app's runs stop | cert-converter, docker-fclones-scheduler, pg-autodump, plex-language-sync |
+| The alerts of `alerts/logql.yaml`, the app's alternative to its metric rules. A log rule tells you when the app's runs stop | cert-converter, docker-fclones-scheduler, plex-language-sync |
 | The log alerts only, and no alert when the app stops answering | docker-caddy, docker-nut-upsd, knell |
 | No alert, because every rule the app ships needs Prometheus | grelot, plex-exporter, subflux |
 
@@ -522,7 +522,7 @@ The new `compose.yaml` names the stack's network `monitoring`, so `docker compos
 
 Every cplieger app that ships alert rules keeps them in its repository's `alerts/` folder. `alerts/logql.yaml` holds the log rules for Loki, and `alerts/promql.yaml` holds the metric rules for Prometheus. Each file loads in only one of the two, so put each in its own folder. A few apps with one or two rules show them in their `docs/monitoring.md` page instead. Copy that block into a new file in `loki/rules/fake`, such as `loki/rules/fake/forge-scout.yaml`. Metric rules load into Prometheus, as [Loading metric alert rules](#loading-metric-alert-rules) explains. The app's README links its monitoring page, which explains each rule.
 
-An app that ships both files gives them one of two roles, and the first lines of each file say which. Alternatives cover the same faults, one file from the metrics and the other from the log. A few alerts exist in only one of the two, and the first lines of most files name them. Load one of the two and never both, or each fault alerts twice. On the starting stack, load `promql.yaml`, unless its first lines say otherwise for your settings. cert-converter, docker-fclones-scheduler, pg-autodump and plex-language-sync ship alternatives.
+An app that ships both files gives them one of two roles, and the first lines of each file say which. Alternatives cover the same faults, one file from the metrics and the other from the log. A few alerts exist in only one of the two, and the first lines of most files name them. Load one of the two and never both, or each fault alerts twice. On the starting stack, load `promql.yaml`, unless its first lines say otherwise for your settings. cert-converter, docker-fclones-scheduler and plex-language-sync ship alternatives.
 
 Complements each hold alerts the other lacks, so load both, each into its own ruler. knell ships complements, and no alert is in both of its files. docker-caddy ships complements too, but with both files loaded two pairs of its rules can report one fault twice. Its [monitoring page](https://github.com/cplieger/docker-caddy/blob/main/docs/monitoring.md#rules-that-report-the-same-fault) names both pairs, the rule to drop from one and the Alertmanager rule that mutes a rule of the other. docker-nut-upsd's `logql.yaml` holds one group of each kind. Load its `nut-upsd-events` group always, and its `nut-upsd-state` group only in place of `promql.yaml`.
 
@@ -739,7 +739,7 @@ For your own apps, add the same `networks:` lines to each app's compose file, an
 
 Apps with a metrics page ship `alerts/promql.yaml`. Run `bash fetch.sh <repository> promql` to save it in `prometheus/rules`. Prometheus reads rule files only when it starts or reloads, so run `docker compose restart prometheus` afterwards. Firing metric alerts go to the same Alertmanager as the log alerts.
 
-Metric rules select on the scrape's `job` label, where the log rules select on `container`. The first lines of each rule file, or the app's monitoring page, name the job it expects, such as `pg-autodump` or `fclones`. Give your `prometheus.scrape` block that `job_name`. A rule that reads `up{job="<name>"}` alerts when the app stops answering. Under any other job name it finds no such series and alerts all the time, even while the app runs.
+Metric rules select on the scrape's `job` label, where the log rules select on `container`. The first lines of each rule file, or the app's monitoring page, name the job it expects, such as `plex-language-sync` or `fclones`. Give your `prometheus.scrape` block that `job_name`. A rule that reads `up{job="<name>"}` alerts when the app stops answering. Under any other job name it finds no such series and alerts all the time, even while the app runs.
 
 Some apps open no port until you turn their metrics page on. cert-converter, docker-fclones-scheduler and plex-language-sync serve it once you set `METRICS_LISTEN_ADDR`. Set it to an address such as `:9469`, the port docker-fclones-scheduler suggests. docker-nut-upsd serves it by default on `METRICS_PORT`, `9199`. Add the app to the `monitoring` network, and Alloy reaches the page with no `ports:` line. [Ports](hardening.md#ports) lists each app's port. If an app ships alternatives, load `promql.yaml` or `logql.yaml`, not both.
 
@@ -782,10 +782,10 @@ These apps serve a health page, at these addresses for the container names of th
 | grelot | `http://grelot:9737/healthz` | |
 | knell | `http://knell:9191/healthz` | Add `knell` to `ALLOWED_HOSTS` |
 | marotte | `http://marotte:9847/healthz` | Add `marotte` to `ALLOWED_HOSTS` if you set it |
-| pg-autodump | `http://pg-autodump:9472/healthz` | Add `pg-autodump` to `ALLOWED_HOSTS` |
 | plex-exporter | `http://plex-exporter:9594/healthz` | |
 | plex-language-sync | `http://plex-language-sync:9471/healthz` | Set `METRICS_LISTEN_ADDR` to `:9471` |
 | subflux | `http://subflux:8375/healthz` | |
+| tocsin | `http://tocsin:29331/healthz` | Add `tocsin` to `ALLOWED_HOSTS` |
 | web-terminal-kiro | `http://web-terminal-kiro:9848/healthz` | Add `web-terminal-kiro` to `ALLOWED_HOSTS` if you set it |
 | web-terminal-server | `http://web-terminal-server:7681/healthz` | Add `web-terminal-server` to `ALLOWED_HOSTS` if you set it. The page answers without the `AUTH_PASSWORD` login |
 
@@ -793,9 +793,7 @@ A health page answers `200` while the app does its own work, and `503` while it 
 
 An app that takes a long time to start the first time can fail three probes before it is ready. web-terminal-kiro downloads kiro-cli for up to 20 minutes on its first start. marotte allows 5 minutes.
 
-pg-autodump with its built-in timer answers `503` until its first run has dumped every database, and each dump can last as long as `DUMP_TIMEOUT`, 300 seconds by default. It starts healthy when the last-run record shows a fully successful run within one interval, or when `DUMP_INTERVAL=off`. Expect the alert once then, or give that app a rule of its own with a longer `for:`.
-
-The other apps serve no health page that a probe from outside their container can reach. Their own Docker health check still runs, and something that watches Docker health tells you when it fails. Each app's monitoring page says what else covers it. docker-smtp-relay answers on its service port, so a TCP probe of port 25 that expects the `220` greeting tells you that it serves. For docker-caddy, probe one of your own sites.
+The apps that are not in this table serve no health page that a probe from outside their container can reach. Their own Docker health check still runs, and something that watches Docker health tells you when it fails. Each app's monitoring page says what else covers it. docker-smtp-relay answers on its service port, so a TCP probe of port 25 that expects the `220` greeting tells you that it serves. For docker-caddy, probe one of your own sites.
 
 If you run no metric store, an uptime prober can make the same check. Point it at the same address, pass on status `200` only, use a 5-second timeout, check every 60 seconds, alert after 3 failures in a row, and wait out the app's first start. A prober in another container calls the app by its container name, so that name must be in the app's `ALLOWED_HOSTS` too.
 
@@ -1092,7 +1090,6 @@ Apps with a dashboard attach `grafana-dashboard.json` to every release. These ap
 | forge-scout | Loki |
 | grelot | Prometheus, and Loki for the message and activity panels |
 | knell | Prometheus |
-| pg-autodump | Prometheus |
 | plex-exporter | Prometheus |
 | plex-language-sync | Prometheus |
 | seadex-scout | Loki |
