@@ -785,6 +785,7 @@ These apps serve a health page, at these addresses for the container names of th
 | plex-exporter | `http://plex-exporter:9594/healthz` | |
 | plex-language-sync | `http://plex-language-sync:9471/healthz` | Set `METRICS_LISTEN_ADDR` to `:9471` |
 | subflux | `http://subflux:8375/healthz` | |
+| tocsin | `http://tocsin:29331/healthz` | Add `tocsin` to `ALLOWED_HOSTS` |
 | web-terminal-kiro | `http://web-terminal-kiro:9848/healthz` | Add `web-terminal-kiro` to `ALLOWED_HOSTS` if you set it |
 | web-terminal-server | `http://web-terminal-server:7681/healthz` | Add `web-terminal-server` to `ALLOWED_HOSTS` if you set it. The page answers without the `AUTH_PASSWORD` login |
 
@@ -792,7 +793,7 @@ A health page answers `200` while the app does its own work, and `503` while it 
 
 An app that takes a long time to start the first time can fail three probes before it is ready. web-terminal-kiro downloads kiro-cli for up to 20 minutes on its first start. marotte allows 5 minutes.
 
-The other apps serve no health page that a probe from outside their container can reach. Their own Docker health check still runs, and something that watches Docker health tells you when it fails. Each app's monitoring page says what else covers it. docker-smtp-relay answers on its service port, so a TCP probe of port 25 that expects the `220` greeting tells you that it serves. For docker-caddy, probe one of your own sites.
+The apps that are not in this table serve no health page that a probe from outside their container can reach. Their own Docker health check still runs, and something that watches Docker health tells you when it fails. Each app's monitoring page says what else covers it. docker-smtp-relay answers on its service port, so a TCP probe of port 25 that expects the `220` greeting tells you that it serves. For docker-caddy, probe one of your own sites.
 
 If you run no metric store, an uptime prober can make the same check. Point it at the same address, pass on status `200` only, use a 5-second timeout, check every 60 seconds, alert after 3 failures in a row, and wait out the app's first start. A prober in another container calls the app by its container name, so that name must be in the app's `ALLOWED_HOSTS` too.
 
